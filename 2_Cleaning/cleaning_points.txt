@@ -1,0 +1,61 @@
+I) Quality Issues
+
+Data Assessing
+
+model – brand names are written differently: OPPO (47) vs Oppo (12), Poco (28) vs POCO (12), itel (20) vs Itel (8). consistency
+model – 340 rows have specs inside the name, like (6GB RAM + 128GB) or (256GB). The same phone appears once per variant. consistency
+price – the ₹ and , problems from your sir's list are not in your file. Price is already stored as int64, so points 2, 3 and the price part of 20 don't apply. validity
+price – there is no phone called Namotel and no price of 99. The lowest prices are 599–999 (41 rows), all cheap feature phones such as Eunity U1 Bull (599) and Angage Gabru (669). They look plausible but are worth a check. accuracy
+rating(specs_score) – 227 missing values (about 22%). 66 of them are feature phones. The other 161 are smartphones with no score. completeness
+datatype – rating is float64 because of the NaNs, so it should be converted to Int or nullable Int after handling the missing values. validity
+Misaligned columns – this is the biggest problem in your file. In 78 rows the values have slipped into the wrong columns. Battery holds a display, a memory or a processor value, and display holds a camera or a battery value. The rows are: 85, 117, 219, 244, 266, 270, 288, 360, 372, 402, 428, 443, 475, 478, 494, 506, 524, 533, 546, 550, 555, 564, 586, 610, 617, 641, 653, 697, 698, 708, 711, 722, 735, 746, 748, 774, 775, 776, 778, 780, 783, 787, 790, 794, 795, 800, 811, 835, 859, 861, 862, 863, 865, 866, 867, 868, 869, 872, 873, 877, 886, 895, 897, 899, 929, 932, 952, 956, 964, 971, 972, 994, 999, 1002, 1003, 1004, 1007, 1019. validity
+These are mostly feature phones, plus iPhone 12 and SE 3 rows (85, 117, 219, 244, 266, 360, 506, 533, 546, 586, 653, 929).
+On the iPhone rows, battery holds the display, display holds the camera, and the OS column holds No FM Radio.
+On the feature-phone rows, processor holds No Wifi, No 3G, Unisoc T107 or 4 MB RAM, 4 MB inbuilt.
+processor – outside the shifted rows, 72 more rows have problems:
+Feature phones show No Wifi, No 3G or Unisoc T117 instead of a processor (334, 349, 370, 420, 493, 585, 589 and others). validity
+Frequencies are in MHz, not GHz, for some phones. consistency
+The core count or the chip name is missing in some rows, e.g. Octa Core, 2 GHz Processor (132, 237, 160) and Helio, Octa Core Processor (179, 393). completeness
+processor – GHz is missing for 40 rows with a normal battery, e.g. iPhone 14 Pro, Pixel 6A, and Vivo Y02 (26, 82, 83, 154, 179, 207, 323, 393, 559). completeness
+processor – there is stray whitespace before the comma in 66 rows, e.g. Snapdragon 695 , Octa Core. consistency
+memory – 69 rows are in MB, not GB (4 MB RAM, 4 MB inbuilt). The unit is mixed with GB across the column. consistency
+memory – RAM is missing in some rows, e.g. 64 GB inbuilt only for iPhone SE 3 (266, 533, 653), Huawei Mate 50 (313) and Kechaoda A6 (895). completeness
+battery – "Fast Charging" has no wattage in some rows (5000 mAh Battery with Fast Charging). 380 rows have no fast-charging info at all. completeness
+display – refresh rate (Hz) is missing for 530 normal rows, e.g. iPhone 14/13/11 and Vivo Y16. completeness
+display – the 78 misaligned rows listed in point 7 also have wrong values here. validity
+display / camera – foldable phones (Galaxy Z Fold 3/4, Z Flip 3/4, LG Wing) are not flagged as foldable. The camera column holds Foldable Display, Dual Display instead of camera info (124, 242, 326, 347, 438, 527, 607, 663, 703). validity
+camera – words like Dual, Triple and Quad are used for the number of rear cameras (217 / 398 / 160 rows). Front and rear cameras are joined by &. consistency
+camera – 31 rows hold wrong values (Dual Display, Memory Card Supported, No Rear Camera). Some feature phones have no front camera (No Front, Rear only). validity
+mem_card – this column has OS values in 133 rows (Android v12 in 66, Android v11 in 29, iOS v14, v1 and so on) and Bluetooth, No FM Radio or camera text in 56 rows. validity
+O.S – it holds Bluetooth, FM radio or Browser info in 170 rows (No FM Radio in 117, Bluetooth in 51). It holds card or camera text in 26 rows. validity
+O.S – the same OS is written differently: Android v10 and Android v10.0 (142 rows), Android v9.0 (Pie) and Android v9 (Pie), iOS v15 and iOS v15.0. Names like Lollipop and Oreo are also in the version string (127 rows). consistency
+O.S – junk values: bare Android (2 rows), v1 (3), Mocor, Symbian v1, RTOS (Series 30+). validity
+Missing values – camera 2 (270, 861), mem_card 27 (NaN) and O.S 69. Most of these are feature phones, which have no OS. completeness
+
+Some of these are not in your sir's list, so check with him before you fix them. Your file does not have the iPod row (his point 7), and the Samsung processor problem is in the feature-phone rows listed above.
+
+II) Tidiness Issues
+
+new column named brand can be made from model column
+sim – can be split into has_5g, has_NFC, has_IR_Blaster. The values are NFC in 225 rows, IR Blaster in 124 rows and 5G in 305 rows.
+memory – can be split into RAM and ROM. Convert MB to GB so the column has one unit.
+processor – can be split into processor_name, cores and cpu_speed.
+battery – can be split into battery_capacity and fast_charging_available. You can also add charging_watt.
+display – can be split into size, resolution_width, resolution_height, frequency (refresh rate), and optionally the notch type.
+camera – can be split into front_camera and rear_camera, with a rear camera count.
+mem_card – can be split into supported (Yes, No or Hybrid) and extended_upto.
+Column names – rating(specs_score) and O.S contain special characters. Rename them to rating and os
+
+
+
+This Rows in Data has Issues
+
+processer_rows=([272, 290, 336, 351, 372, 374, 404, 422, 430, 445, 477, 480, 495, 496, 526, 552, 557, 566, 587, 591, 612, 619, 643, 648, 656, 699, 700, 710, 712, 713, 724, 737, 741, 748, 750, 770, 772, 774, 776, 778, 780, 782, 785, 789, 792, 796, 797, 800, 802, 813, 837, 859, 861, 863, 864, 865, 867, 868, 869, 870, 871, 873, 874, 875, 879, 880, 888, 897, 899, 900, 901, 913, 934, 954, 958, 966, 973, 974, 981, 995, 996, 1001, 1002, 1004, 1005, 1006, 1007, 1008, 1009, 1021])
+
+ram_rows=([272, 290, 372, 374, 404, 430, 445, 477, 480, 496, 526, 552, 557, 566, 612, 619, 643, 699, 700, 710, 713, 724, 737, 748, 750, 776, 777, 778, 780, 782, 785, 789, 792, 796, 797, 802, 813, 837, 861, 863, 864, 865, 867, 868, 869, 870, 871, 874, 875, 879, 888, 897, 899, 901, 934, 954, 958, 966, 973, 974, 996, 1001, 1004, 1005, 1006, 1009, 1021])
+
+battery_rows=([87, 119, 221, 246, 268, 272, 290, 362, 374, 404, 430, 445, 477, 480, 496, 508, 526, 535, 548, 552, 557, 566, 588, 612, 619, 643, 655, 699, 700, 710, 713, 724, 737, 748, 750, 776, 777, 778, 780, 782, 789, 792, 796, 797, 802, 813, 861, 863, 864, 865, 867, 868, 869, 870, 871, 874, 875, 879, 888, 897, 899, 901, 931, 934, 954, 958, 966, 973, 974, 996, 1001, 1004, 1005, 1006, 1009, 1021])
+
+display_rows=([87, 119, 221, 246, 268, 272, 290, 362, 374, 404, 430, 445, 477, 480, 496, 508, 526, 535, 548, 552, 557, 566, 588, 612, 619, 643, 655, 699, 700, 710, 713, 724, 737, 748, 750, 774, 776, 777, 778, 780, 782, 785, 789, 792, 796, 797, 802, 813, 837, 861, 863, 864, 865, 867, 868, 869, 870, 871, 874, 875, 879, 880, 888, 897, 899, 901, 931, 934, 954, 958, 966, 973, 974, 996, 1001, 1004, 1005, 1006, 1007, 1008, 1009, 1021])
+
+camera_rows=([87, 119, 126, 221, 244, 246, 268, 272, 290, 328, 349, 362, 374, 404, 430, 440, 445, 477, 480, 495, 496, 508, 526, 529, 535, 548, 552, 557, 566, 588, 609, 612, 619, 643, 655, 665, 699, 700, 705, 710, 713, 724, 737, 741, 748, 750, 774, 776, 777, 778, 780, 782, 785, 789, 792, 794, 796, 797, 802, 813, 837, 861, 863, 864, 865, 867, 868, 869, 870, 871, 874, 875, 879, 888, 897, 899, 901, 931, 934, 954, 958, 966, 973, 974, 996, 1001, 1004, 1005, 1006, 1008, 1009, 1021])
